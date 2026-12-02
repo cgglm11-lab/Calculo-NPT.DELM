@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Nutrición Parenteral - Diego Luna Malcos</title>
+    <style>
+        :root {
+            --primary-dark: #1b4332;
+            --primary-medium: #2d6a4f;
+            --primary-light: #52b788;
+            --accent-soft: #d8f3dc;
+            --bg-light: #f4f7f5;
+            --text-dark: #1c2d27;
+            --card-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+            --border-color: #c8e0d0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 25px 15px;
+        }
+
+        .main-container {
+            max-width: 1150px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            border-top: 8px solid var(--primary-medium);
+        }
+
+        /* HEADER INSTITUCIONAL */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent-soft);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 {
+            color: var(--primary-dark);
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title p {
+            color: var(--primary-medium);
+            margin: 6px 0 0 0;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .logo-container img {
+            max-height: 85px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        /* SECCIONES DIDÁCTICAS */
+        .card-section {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .card-title {
+            color: var(--primary-dark);
+            font-size: 17px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 18px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .title-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            background-color: var(--primary-medium);
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* GRIDS DE FORMULARIO */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+
+        @media (max-width: 800px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            header { flex-direction: column; text-align: center; gap: 15px; }
+        }
+
+        .form-group { margin-bottom: 14px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .recom-tag {
+            font-size: 11px;
+            color: #2d6a4f;
+            font-weight: 600;
+            margin-left: 5px;
+            text-transform: none;
+        }
+
+        /* GUÍA CLÍNICA DE RANGOS */
+        .clinical-guide {
+            background-color: #edf7f1;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 11.5px;
+            color: var(--primary-dark);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        /* CONTROLES DUALES: SLIDER + RECUADRO NUMÉRICO */
+        .dual-input-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="range"] {
+            flex-grow: 1;
+            accent-color: var(--primary-medium);
+            cursor: pointer;
+            height: 6px;
+        }
+
+        .num-box {
+            width: 85px !important;
+            padding: 8px !important;
+            text-align: center;
+            font-weight: 700;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary-light) !important;
+            border-radius: 6px !important;
+            background-color: #ffffff !important;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #b7d1be;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 14px;
+            background-color: #fafdfb;
+        }
+
+        /* CAJAS DE RESULTADOS EN TIEMPO REAL */
+        .results-box {
+            background-color: #f7faf8;
+            border-left: 4px solid var(--primary-medium);
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .res-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e1ece4;
+            font-size: 13.5px;
+        }
+
+        .res-row:last-child { border-bottom: none; }
+        .res-label { color: #4a5e52; font-weight: 500; }
+        .res-val { font-weight: 700; color: var(--primary-dark); }
+
+        /* SEMÁFORO RELACIÓN KCAL NO PROTEICAS / N2 */
+        .semaforo-box {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13.5px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .semaforo-red { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .semaforo-orange { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .semaforo-green { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .semaforo-blue { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .semaforo-purple { background-color: #e2d9f3; color: #4a235a; border: 1px solid #d4c4fb; }
+
+        /* TABLA DE DISTRIBUCIÓN */
+        table.dist-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13.5px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table.dist-table th {
+            background-color: var(--primary-medium);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        table.dist-table td {
+            border: 1px solid #d0e1d4;
+            padding: 9px;
+            text-align: center;
+        }
+
+        table.dist-table tr:nth-child(even) { background-color: #f7faf8; }
+
+        /* BADGES DE VÍA Y ACCESO */
+        .badge-route {
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .badge-green { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .badge-red { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* IMPRESIÓN Y ORDEN MÉDICA */
+        .btn-print {
+            background-color: var(--primary-medium);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-print:hover { background-color: var(--primary-dark); }
+
+        .order-box {
+            background-color: #eaf5ed;
+            border: 2px dashed var(--primary-light);
+            border-radius: 8px;
+            padding: 18px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            color: var(--primary-dark);
+            line-height: 1.5;
+        }
+
+        /* FORMATO IMPRESIÓN LIMPIA */
+        @media print {
+            body { background: #ffffff; padding: 0; margin: 0; }
+            .main-container { box-shadow: none; border: none; padding: 0; width: 100%; max-width: 100%; }
+            .no-print { display: none !important; }
+            .card-section { border: none; box-shadow: none; padding: 0; margin-bottom: 0; }
+            .order-section { border: 2px solid var(--primary-dark) !important; padding: 15px !important; border-radius: 6px; }
+            .order-box { background: white !important; border: none !important; font-size: 11pt; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <header class="no-print">
+        <div class="header-title">
+            <h1>Calculadora de Nutrición Parenteral</h1>
+            <p>Alumno: Diego Luna Malcos</p>
+        </div>
+        <div class="logo-container">
+            <img src="LOGO DIEGO.png" alt="Logo Diego Luna" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';">
+            <div id="logo-fallback" style="display:none; font-weight:bold; color:var(--primary-dark); border:2px dashed var(--primary-light); padding:10px; border-radius:6px;">[LOGO DIEGO.png]</div>
+        </div>
+    </header>
+
+    <!-- 1. REQUERIMIENTO BASAL -->
+    <div class="card-section no-print">
+        <div class="card-title">
+            <div class="title-left"><span class="step-number">1</span> Requerimiento Basal</div>
+        </div>
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="sexo">Sexo Biológico:</label>
+                <select id="sexo" onchange="calcularTodo()">
+                    <option value="hombre">Hombre</option>
+                    <option value="mujer">Mujer</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="edad">Edad (años):</label>
+                <input type="number" id="edad" value="45" min="1" oninput="calcularTodo()">
+            </div>
+            <div class="form-group">
+                <label for="peso">Peso Actual (kg):</label>
+                <input type="number" id="peso" value="70" step="0.1" oninput="calcularTodo()">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="talla">Talla (cm):</label>
+                <input type="number" id="talla" value="170" step="1" oninput="calcularTodo()">
+            </div>
+            <div class="form-group">
+                <label for="estresSelect">Diagnóstico / Factor de Estrés (Harris):</label>
+                <select id="estresSelect" onchange="applyEstresPreset(this.value)">
+                    <option value="1.05">1.0 - 1.1 PO no complicado</option>
+                    <option value="1.15">1.1 - 1.2 Peritonitis</option>
+                    <option value="1.20">1.1 - 1.3 Trauma</option>
+                    <option value="1.40" selected>1.3 - 1.5 Infección severa / Sepsis</option>
+                    <option value="1.25">1.0 - 1.4 Cáncer</option>
+                    <option value="2.00">2.0 Quemaduras</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+            <label for="estresRange">Ajuste de Factor de Estrés: <span class="recom-tag">(Rango: 1.00 - 2.00)</span></label>
+            <div class="dual-input-container">
+                <input type="range" id="estresRange" min="1.0" max="2.0" step="0.05" value="1.4" oninput="syncEstres('range', this.value)">
+                <input type="number" id="estresInput" class="num-box" min="1.0" max="2.0" step="0.05" value="1.40" oninput="syncEstres('input', this.value)">
+            </div>
+            <div class="clinical-guide">
+                <strong>📌 Rangos Clínicos de Factor de Estrés:</strong><br>
+                • <strong>1.0 - 1.1:</strong> PO no complicado | • <strong>1.1 - 1.2:</strong> Peritonitis | • <strong>1.1 - 1.3:</strong> Trauma | • <strong>1.3 - 1.5:</strong> Infección severa | • <strong>1.0 - 1.4:</strong> Cáncer | • <strong>2.0:</strong> Quemaduras
+            </div>
+        </div>
+
+        <div class="results-box">
+            <div class="res-row"><span class="res-label">Índice de Masa Corporal (IMC):</span><span class="res-val" id="outIMC">0.0 kg/m²</span></div>
+            <div class="res-row"><span class="res-label">Peso Ideal (PI):</span><span class="res-val" id="outPI">0.0 kg</span></div>
+            <div class="res-row"><span class="res-label">Peso Ajustado/Corregido (para IMC ≥ 25):</span><span class="res-val" id="outPAjustado">0.0 kg</span></div>
+            <div class="res-row"><span class="res-label">Gasto Energético Basal (GEB Harris-Benedict):</span><span class="res-val" id="outGEB">0 kcal/día</span></div>
+        </div>
+    </div>
+
+    <!-- 2. REQUERIMIENTO ENERGÉTICO -->
+    <div class="card-section no-print">
+        <div class="card-title">
+            <div class="title-left"><span class="step-number">2</span> Requerimiento Energético y Proteínas</div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="aaSelect">Condición / Prescripción Proteica:</label>
+                <select id="aaSelect" onchange="applyAAPreset(this.value)">
+                    <option value="0.6">ERC (Prediálisis): 0.6 g/kg/d</option>
+                    <option value="1.1">Hospitalización general: 1.0 - 1.2 g/kg/d</option>
+                    <option value="1.35">Cáncer: 1.2 - 1.5 g/kg/d</option>
+                    <option value="1.5" selected>Sepsis: 1.5 g/kg/d</option>
+                    <option value="1.5">Ventilador Mecánico: 1.5 g/kg/d</option>
+                    <option value="1.5">ERC Sustituida (Diálisis): 1.5 g/kg/d</option>
+                    <option value="2.0">Quemados: 2.0 g/kg/d</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tipoAA">Tipo de Infusión Aminoácidos:</label>
+                <select id="tipoAA" onchange="calcularTodo()">
+                    <option value="0.10" selected>1000 mL A.A. cristalinos al 10% — 100g (MÁS COMÚN)</option>
+                    <option value="0.08">1000 mL AACR al 8% — 80g</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="dosisGlut">Glutamina (Dipeptiven / Levamin) (g/kg/día): <span class="recom-tag">(Rec: 0.3 - 0.6 g/kg/d)</span></label>
+                <input type="number" id="dosisGlut" value="0.3" step="0.05" oninput="calcularTodo()">
+                <div style="font-size: 11px; color: #2d6a4f; margin-top: 3px; font-style: italic;">
+                    * A.A. principal para el enterocito ("en condiciones de estrés se convierte en A.A. esencial")
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="tipoGlut">Concentración Comercial Glutamina:</label>
+                <select id="tipoGlut" onchange="calcularTodo()">
+                    <option value="0.20" selected>Dipeptiven 20% (Cada 100 mL — 20g) [MÁS COMÚN]</option>
+                    <option value="0.10">Solución Glutamina 10% (Cada 100 mL — 10g)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+            <label for="dosisAARange">Dosis de Proteínas / Aminoácidos: <span class="recom-tag">(NO EXCEDER 2.5 g/kg/día)</span></label>
+            <div class="dual-input-container">
+                <input type="range" id="dosisAARange" min="0.5" max="2.5" step="0.1" value="1.5" oninput="syncAA('range', this.value)">
+                <input type="number" id="dosisAAInput" class="num-box" min="0.5" max="2.5" step="0.1" value="1.5" oninput="syncAA('input', this.value)">
+            </div>
+            <div class="clinical-guide">
+                <strong>📌 Guía Clínica de Aporte Proteico:</strong><br>
+                • <strong>ERC (sin diálisis):</strong> 0.6 g/kg | • <strong>Hospitalización:</strong> 1.0 - 1.2 g/kg | • <strong>Cáncer:</strong> 1.2 - 1.5 g/kg | • <strong>Sepsis / Ventilador / ERC Sustituida:</strong> 1.5 g/kg | • <strong>Quemados:</strong> 2.0 g/kg | ⚠️ <strong>Máximo:</strong> 2.5 g/kg/d
+            </div>
+        </div>
+
+        <div class="results-box">
+            <div class="res-row"><span class="res-label">Gasto Energético Total (GET):</span><span class="res-val" id="outGET">0 kcal/día</span></div>
+            <div class="res-row"><span class="res-label">Proteínas Totales:</span><span class="res-val" id="outGramosAA">0.0 g (0 kcal)</span></div>
+            <div class="res-row"><span class="res-label">Gramos de Nitrógeno (g N₂):</span><span class="res-val" id="outN2">0.0 g N₂</span></div>
+            <div class="res-row"><span class="res-label">Relación Kcal No Proteicas / g N₂:</span><span class="res-val" id="outRelN2Text">0 : 1</span></div>
+        </div>
+
+        <!-- SEMÁFORO DE RELACIÓN KCAL NO PROTEICAS / G N2 -->
+        <div id="semaforoRelN2" class="semaforo-box semaforo-green">
+            <div>
+                <span style="display:block; font-size:11px; text-transform:uppercase; opacity:0.8;">Semáforo Clínico Relación Kcal No Prt / g N₂</span>
+                <span id="semaforoTexto">Calorías NO prt / g N₂ = 0:1</span>
+            </div>
+            <span id="semaforoBadge" style="font-size:12px; padding:3px 8px; border-radius:4px; background:rgba(255,255,255,0.6);">Sepsis (100:1)</span>
+        </div>
+        <div style="font-size: 11px; color: #555; margin-top: 6px; font-style: italic;">
+            * Criterios: Catabólico severo (~70:1) | Sepsis (100:1) | Estrés moderado (110:1-130:1) | Ayuno (150:1) | Renal (200:1-280:1). <strong>Nota: A mayor relación, menor aporte proteico.</strong>
+        </div>
+    </div>
+
+    <!-- 3. HCO (CARBOHIDRATOS / DEXTROSA) -->
+    <div class="card-section no-print">
+        <div class="card-title">
+            <div class="title-left"><span class="step-number">3</span> HCO (Carbohidratos / Dextrosa)</div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="dosisDexRange">Dextrosa Monohidratada (g/kg/día): <span class="recom-tag">(Rango: 2.0 - 7.0 g/kg/d)</span></label>
+                <div class="dual-input-container">
+                    <input type="range" id="dosisDexRange" min="2.0" max="7.0" step="0.1" value="3.5" oninput="syncDex('range', this.value)">
+                    <input type="number" id="dosisDexInput" class="num-box" min="2.0" max="7.0" step="0.1" value="3.5" oninput="syncDex('input', this.value)">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="tipoDex">Tipo de Infusión Dextrosa / GLU:</label>
+                <select id="tipoDex" onchange="calcularTodo()">
+                    <option value="0.50" selected>1000 mL GLU al 50% — 500g (MÁS COMÚN)</option>
+                    <option value="0.20">1000 mL GLU al 20% — 200g</option>
+                    <option value="0.10">1000 mL GLU al 10% — 100g</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="insulinaRatio">Insulina Regular (UI / g Dextrosa): <span class="recom-tag">(Rec: 0.05 - 0.20 UI/g)</span></label>
+                <input type="number" id="insulinaRatio" value="0.15" step="0.05" oninput="calcularTodo()">
+            </div>
+        </div>
+
+        <div class="results-box">
+            <div class="res-row"><span class="res-label">Dextrosa Total:</span><span class="res-val" id="outGramosDex">0.0 g (0 kcal)</span></div>
+            <div class="res-row"><span class="res-label">Tasa Metabólica de Oxidación (TMO):</span><span class="res-val" id="outTMO">0.0 mg/kg/min (Máx seguro: 4.0 - 5.0)</span></div>
+            <div class="res-row"><span class="res-label">Dosis Insulina Regular Sugerida:</span><span class="res-val" id="outInsulina">0 UI/día</span></div>
+        </div>
+    </div>
+
+    <!-- 4. LIP (LÍPIDOS) -->
+    <div class="card-section no-print">
+        <div class="card-title">
+            <div class="title-left"><span class="step-number">4</span> LIP (Lípidos MCT/LCT)</div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="dosisLipRange">Lípidos MCT/LCT (g/kg/día): <span class="recom-tag">(Rango: 0.5 - 2.0 g/kg/d)</span></label>
+                <div class="dual-input-container">
+                    <input type="range" id="dosisLipRange" min="0.5" max="2.0" step="0.1" value="1.0" oninput="syncLip('range', this.value)">
+                    <input type="number" id="dosisLipInput" class="num-box" min="0.5" max="2.0" step="0.1" value="1.0" oninput="syncLip('input', this.value)">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="tipoLip">Tipo de Emulsión Lipídica Comercial:</label>
+                <select id="tipoLip" onchange="calcularTodo()">
+                    <option value="0.20" selected>1000 mL MCT/LCT al 20% — 200g (Intralipid/Lipofundin/Clinoleic/Smoflipid) [MÁS COMÚN]</option>
+                    <option value="0.10">1000 mL Emulsión Lipídica al 10% — 100g</option>
+                    <option value="0.30">1000 mL Emulsión Lipídica al 30% — 300g</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="results-box">
+            <div class="res-row"><span class="res-label">Lípidos Totales:</span><span class="res-val" id="outGramosLip">0.0 g (0 kcal)</span></div>
+        </div>
+    </div>
+
+    <!-- 5. DISTRIBUCIÓN -->
+    <div class="card-section no-print">
+        <div class="card-title">
+            <div class="title-left"><span class="step-number">5</span> Cuadro de Distribución de Macronutrientes</div>
+        </div>
+        <table class="dist-table">
+            <thead>
+                <tr>
+                    <th>MACRO</th>
+                    <th>% VET</th>
+                    <th>KCAL</th>
+                    <th>GRAMOS</th>
+                    <th>TMO (mg/kg/min)</th>
+                    <th>G/KG</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Aminoácidos</strong></td>
+                    <td id="pctAA">0%</td>
+                    <td id="kcalAATab">0</td>
+                    <td id="gAATab">0.0</td>
+                    <td>—</td>
+                    <td id="gkgAA">0.0</td>
+                </tr>
+                <tr>
+                    <td><strong>Glucosa / Dextrosa</strong></td>
+                    <td id="pctDex">0%</td>
+                    <td id="kcalDexTab">0</td>
+                    <td id="gDexTab">0.0</td>
+                    <td id="tmoTab">0.0</td>
+                    <td id="gkgDex">0.0</td>
+                </tr>
+                <tr>
+                    <td><strong>Lípidos</strong></td>
+                    <td id="pctLip">0%</td>
+                    <td id="kcalLipTab">0</td>
+                    <td id="gLipTab">0.0</td>
+                    <td>—</td>
+                    <td id="gkgLip">0.0</td>
+                </tr>
+                <tr style="font-weight: bold; background-color: #eaf5ed;">
+                    <td>TOTAL</td>
+                    <td id="pctTotal">100%</td>
+                    <td id="kcalTotalTab">0</td>
+                    <td id="gTotalTab">0.0</td>
+                    <td>—</td>
+                    <td>—</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 6. CÁLCULO FÓRMULA NP (MICRONUTRIMENTOS Y VOLÚMENES) -->
+    <div class="card-section no-print">
+        <div class="card-title">
+            <div class="title-left"><span class="step-number">6</span> Cálculo Fórmula NP (Micronutrimentos y Volúmenes)</div>
+        </div>
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="reqNa">Sodio Na⁺ (mEq/kg/día): <span class="recom-tag">(Rec: 1-2 mEq/kg)</span></label>
+                <input type="number" id="reqNa" value="1.5" step="0.1" oninput="calcularTodo()">
+            </div>
+            <div class="form-group">
+                <label for="reqK">Potasio K⁺ Total (mEq/kg/día): <span class="recom-tag">(Rec: 1-2 mEq/kg)</span></label>
+                <input type="number" id="reqK" value="1.5" step="0.1" oninput="calcularTodo()">
+            </div>
+            <div class="form-group">
+                <label for="reqP">Fósforo PO₄ (mmol/día): <span class="recom-tag">(Rec: 20-40 mmol)</span></label>
+                <input type="number" id="reqP" value="30" step="1" oninput="calcularTodo()">
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="reqMg">Magnesio Mg²⁺ (mEq/día): <span class="recom-tag">(Rec: 8-20 mEq)</span></label>
+                <input type="number" id="reqMg" value="10" step="1" oninput="calcularTodo()">
+            </div>
+            <div class="form-group">
+                <label for="reqCa">Calcio Ca²⁺ (mEq/día): <span class="recom-tag">(Rec: 10-15 mEq)</span></label>
+                <input type="number" id="reqCa" value="10" step="1" oninput="calcularTodo()">
+            </div>
+            <div class="form-group">
+                <label for="reqHidrico">Requerimiento Hídrico (mL/kg): <span class="recom-tag">(Rec: 30-35 mL/kg)</span></label>
+                <input type="number" id="reqHidrico" value="35" step="1" oninput="calcularTodo()">
+            </div>
+        </div>
+
+        <div class="results-box" style="margin-top: 20px;">
+            <div class="res-row"><span class="res-label">1. Dextrosa (según concentración):</span><span class="res-val" id="volDex">0 mL</span></div>
+            <div class="res-row"><span class="res-label">2. Lípidos (según concentración):</span><span class="res-val" id="volLip">0 mL</span></div>
+            <div class="res-row"><span class="res-label">3. Aminoácidos (según tipo infusión):</span><span class="res-val" id="volAA">0 mL</span></div>
+            <div class="res-row"><span class="res-label">4. Glutamina (Dipeptiven / Levamin):</span><span class="res-val" id="volGlut">0 mL</span></div>
+            <div class="res-row"><span class="res-label">5. Multivitamínico (MVI Adulto):</span><span class="res-val" id="volMVI">10 mL</span></div>
+            <div class="res-row"><span class="res-label">6. Oligoelementos (Tracefusin):</span><span class="res-val" id="volTrace">20 mL</span></div>
+            <div class="res-row"><span class="res-label">7. Sodio (NaCl 3M - 10mL = 30 mEq):</span><span class="res-val" id="volNaCl">0 mL</span></div>
+            <div class="res-row"><span class="res-label">8. Potasio y Fósforo (KPO₄ + KCl):</span><span class="res-val" id="volK">0 mL</span></div>
+            <div class="res-row"><span class="res-label">9. Magnesio (MgSO₄ 10% - 10mL = 8.1 mEq):</span><span class="res-val" id="volMg">0 mL</span></div>
+            <div class="res-row"><span class="res-label">10. Calcio (Gluconato Ca 10% - 10mL = 1.25 mEq):</span><span class="res-val" id="volCa">0 mL</span></div>
+            <div class="res-row"><span class="res-label">11. Carnitina (Lefcar - 5mL = 1g):</span><span class="res-val">5 mL</span></div>
+            <div class="res-row"><span class="res-label">12. Heparina (Dosis 1er día):</span><span class="res-val" id="outHeparina">0 UI</span></div>
+            <div class="res-row"><span class="res-label">13. Agua Inyectable (para req. hídrico):</span><span class="res-val" id="volAgua">0 mL</span></div>
+            <div class="res-row" style="border-top: 2px solid var(--primary-light); padding-top: 10px;"><span class="res-label" style="font-size: 15px; font-weight: bold;">VOLUMEN TOTAL NPT:</span><span class="res-val" style="font-size: 15px; color: var(--primary-dark);" id="volTotal">0 mL / 24h</span></div>
+            <div class="res-row"><span class="res-label">Velocidad de Infusión:</span><span class="res-val" id="velInfusion">0 mL/h</span></div>
+            <div class="res-row"><span class="res-label">Osmolaridad Estimada:</span><span class="res-val" id="outOsmolaridad">0 mOsm/L</span></div>
+        </div>
+
+        <div id="badgeAcceso" class="badge-route badge-green">Vía Sugerida: Vía Venosa Periférica (< 800 mOsm/L)</div>
+    </div>
+
+    <!-- 7. ORDEN FORMAL DE NUTRICIÓN PARENTERAL Y BOTÓN IMPRIMIR -->
+    <div class="card-section order-section">
+        <div class="card-title">
+            <div class="title-left"><span class="step-number">7</span> ORDEN FORMAL DE NUTRICIÓN PARENTERAL</div>
+            <button class="btn-print no-print" onclick="window.print()">🖨️ Imprimir Orden Médica</button>
+        </div>
+        <div class="order-box" id="ordenFormalText">
+Cargando orden médica formal...
+        </div>
+    </div>
+</div>
+
+<script>
+    // PRESETS CLÍNICOS DE FACTOR DE ESTRÉS Y PROTEÍNAS
+    function applyEstresPreset(val) {
+        document.getElementById('estresRange').value = val;
+        document.getElementById('estresInput').value = parseFloat(val).toFixed(2);
+        calcularTodo();
+    }
+
+    function applyAAPreset(val) {
+        document.getElementById('dosisAARange').value = val;
+        document.getElementById('dosisAAInput').value = parseFloat(val).toFixed(1);
+        calcularTodo();
+    }
+
+    // SINCRONIZACIÓN BIDIRECCIONAL SLIDER <-> RECUADRO NUMÉRICO
+    function syncEstres(src, val) {
+        if (src === 'range') document.getElementById('estresInput').value = parseFloat(val).toFixed(2);
+        else document.getElementById('estresRange').value = val;
+        calcularTodo();
+    }
+
+    function syncAA(src, val) {
+        let v = parseFloat(val);
+        if (v > 2.5) v = 2.5; // Límite máximo 2.5 g/kg/d
+        if (src === 'range') document.getElementById('dosisAAInput').value = v.toFixed(1);
+        else document.getElementById('dosisAARange').value = v;
+        calcularTodo();
+    }
+
+    function syncDex(src, val) {
+        if (src === 'range') document.getElementById('dosisDexInput').value = parseFloat(val).toFixed(1);
+        else document.getElementById('dosisDexRange').value = val;
+        calcularTodo();
+    }
+
+    function syncLip(src, val) {
+        if (src === 'range') document.getElementById('dosisLipInput').value = parseFloat(val).toFixed(1);
+        else document.getElementById('dosisLipRange').value = val;
+        calcularTodo();
+    }
+
+    function calcularTodo() {
+        const sexo = document.getElementById('sexo').value;
+        const edad = parseFloat(document.getElementById('edad').value) || 0;
+        const pesoActual = parseFloat(document.getElementById('peso').value) || 0;
+        const talla = parseFloat(document.getElementById('talla').value) || 0;
+        const estres = parseFloat(document.getElementById('estresInput').value) || 1.0;
+
+        const dosisAA = parseFloat(document.getElementById('dosisAAInput').value) || 0;
+        const dosisGlut = parseFloat(document.getElementById('dosisGlut').value) || 0;
+        const dosisDex = parseFloat(document.getElementById('dosisDexInput').value) || 0;
+        const dosisLip = parseFloat(document.getElementById('dosisLipInput').value) || 0;
+
+        const concAA = parseFloat(document.getElementById('tipoAA').value) || 0.10;
+        const concGlut = parseFloat(document.getElementById('tipoGlut').value) || 0.20;
+        const concDex = parseFloat(document.getElementById('tipoDex').value) || 0.50;
+        const concLip = parseFloat(document.getElementById('tipoLip').value) || 0.20;
+
+        const reqNa = parseFloat(document.getElementById('reqNa').value) || 0;
+        const reqK = parseFloat(document.getElementById('reqK').value) || 0;
+        const reqP = parseFloat(document.getElementById('reqP').value) || 0;
+        const reqMg = parseFloat(document.getElementById('reqMg').value) || 0;
+        const reqCa = parseFloat(document.getElementById('reqCa').value) || 0;
+        const reqHidrico = parseFloat(document.getElementById('reqHidrico').value) || 0;
+        const insulinaRatio = parseFloat(document.getElementById('insulinaRatio').value) || 0;
+
+        const tallaM = talla / 100;
+
+        // Antropometría e Interpretación IMC
+        const imc = tallaM > 0 ? (pesoActual / Math.pow(tallaM, 2)) : 0;
+        let clasifIMC = "";
+        if (imc < 18.5) {
+            clasifIMC = "Bajo Peso";
+        } else if (imc >= 18.5 && imc <= 24.9) {
+            clasifIMC = "Peso Normal / Eutrófico";
+        } else if (imc >= 25.0 && imc <= 29.9) {
+            clasifIMC = "Sobrepeso";
+        } else if (imc >= 30.0 && imc <= 34.9) {
+            clasifIMC = "Obesidad Grado I";
+        } else if (imc >= 35.0 && imc <= 39.9) {
+            clasifIMC = "Obesidad Grado II";
+        } else {
+            clasifIMC = "Obesidad Grado III (Mórbida)";
+        }
+
+        let pesoIdeal = sexo === 'hombre' ? Math.pow(tallaM, 2) * 23 : Math.pow(tallaM, 2) * 21.3;
+
+        let pesoCalculo = pesoActual;
+        let pesoAjustado = pesoActual;
+        if (imc >= 25) {
+            pesoAjustado = pesoIdeal + ((pesoActual - pesoIdeal) / 3);
+            pesoCalculo = pesoAjustado;
+        }
+
+        // GEB y GET
+        let geb = sexo === 'hombre' 
+            ? 66.47 + (13.75 * pesoCalculo) + (5 * talla) - (6.74 * edad)
+            : 655.1 + (9.56 * pesoCalculo) + (1.85 * talla) - (4.68 * edad);
+        
+        const get = geb * estres;
+
+        // Macronutrientes
+        const gAA = dosisAA * pesoCalculo;
+        const kcalAA = gAA * 4.0;
+        const gN2 = gAA / 6.25;
+
+        const gGlut = dosisGlut * pesoCalculo;
+        const mL_Glut = concGlut > 0 ? (gGlut / concGlut) : 0;
+
+        const gDex = dosisDex * pesoCalculo;
+        const kcalDex = gDex * 3.4;
+        const tmo = pesoCalculo > 0 ? ((gDex * 1000) / (pesoCalculo * 1440)) : 0;
+
+        const gLip = dosisLip * pesoCalculo;
+        const kcalLip = gLip * 9.54;
+
+        const kcalNoProteicas = kcalDex + kcalLip;
+        const relN2 = gN2 > 0 ? (kcalNoProteicas / gN2) : 0;
+
+        // LÓGICA SEMÁFORO RELACIÓN KCAL NO PROTEICAS / G N2
+        const semaforoDiv = document.getElementById('semaforoRelN2');
+        const semaforoTxt = document.getElementById('semaforoTexto');
+        const semaforoBdg = document.getElementById('semaforoBadge');
+
+        const relRound = Math.round(relN2);
+        semaforoTxt.innerText = `Calorías NO prt / g N₂ = ${relRound}:1 (Aporta ${relRound} kcal no proteicas por cada 1g N₂)`;
+
+        if (relN2 < 90) {
+            semaforoDiv.className = 'semaforo-box semaforo-red';
+            semaforoBdg.innerText = '🔥 Catabólico Severo (< 100:1)';
+        } else if (relN2 >= 90 && relN2 <= 109) {
+            semaforoDiv.className = 'semaforo-box semaforo-orange';
+            semaforoBdg.innerText = '⚡ Sepsis / Estrés Severo (~100:1)';
+        } else if (relN2 >= 110 && relN2 <= 139) {
+            semaforoDiv.className = 'semaforo-box semaforo-green';
+            semaforoBdg.innerText = '🟢 Estrés Moderado (110:1 - 130:1)';
+        } else if (relN2 >= 140 && relN2 <= 180) {
+            semaforoDiv.className = 'semaforo-box semaforo-blue';
+            semaforoBdg.innerText = '🔵 Ayuno / Mantenimiento (~150:1)';
+        } else {
+            semaforoDiv.className = 'semaforo-box semaforo-purple';
+            semaforoBdg.innerText = '🟣 Paciente Renal / Conservador (200:1 - 280:1)';
+        }
+
+        // Volúmenes dinámicos (mL) según concentración seleccionada
+        const mL_AA = concAA > 0 ? (gAA / concAA) : 0;
+        const mL_Dex = concDex > 0 ? (gDex / concDex) : 0;
+        const mL_Lip = concLip > 0 ? (gLip / concLip) : 0;
+
+        // Conversiones Micronutrientes exactas
+        const mEqNaTot = reqNa * pesoCalculo;
+        const mL_NaCl = mEqNaTot / 3;
+
+        const mEqKTot = reqK * pesoCalculo;
+        const mL_KPO4 = reqP / 2;
+        const mEqK_aportadoKPO4 = mL_KPO4 * 2;
+        const mEqK_restante = Math.max(0, mEqKTot - mEqK_aportadoKPO4);
+        const mL_KCl = mEqK_restante / 4;
+
+        const mL_MgSO4 = reqMg / 0.81;
+        const mL_GluconatoCa = reqCa / 0.125;
+
+        const mL_MVI = 10;
+        const mL_Trace = 20;
+        const mL_Lefcar = 5;
+
+        const mL_MicrosMicros = mL_NaCl + mL_KPO4 + mL_KCl + mL_MgSO4 + mL_GluconatoCa + mL_MVI + mL_Trace + mL_Lefcar;
+
+        // Balance Hídrico
+        const volNutrientes = mL_AA + mL_Glut + mL_Dex + mL_Lip + mL_MicrosMicros;
+        const reqHidricoTotal = reqHidrico * pesoCalculo;
+        const mL_AguaInyectable = Math.max(0, reqHidricoTotal - volNutrientes);
+        const volTotalNPT = volNutrientes + mL_AguaInyectable;
+        const velInfusion = volTotalNPT / 24;
+
+        // Aditivos
+        const uiInsulina = gDex * insulinaRatio;
+        const uiHeparina = pesoCalculo * 100;
+
+        // Osmolaridad
+        const mOsmAA = gAA * 10;
+        const mOsmDex = gDex * 5;
+        const mOsmLip = gLip * 0.71;
+        const mOsmElectro = (mEqNaTot + mEqKTot + reqCa + reqMg) * 2;
+        const mOsmTotalSum = mOsmAA + mOsmDex + mOsmLip + mOsmElectro + 300;
+        const osmolaridadFinal = volTotalNPT > 0 ? (mOsmTotalSum / (volTotalNPT / 1000)) : 0;
+
+        // Actualización UI
+        document.getElementById('outIMC').innerText = imc.toFixed(1) + ' kg/m² (' + clasifIMC + ')';
+        document.getElementById('outPI').innerText = pesoIdeal.toFixed(1) + ' kg';
+        document.getElementById('outPAjustado').innerText = pesoAjustado.toFixed(1) + ' kg' + (imc >= 25 ? ' (Usado para cálculo)' : ' (N/A)');
+        document.getElementById('outGEB').innerText = Math.round(geb) + ' kcal/día';
+        document.getElementById('outGET').innerText = Math.round(get) + ' kcal/día';
+
+        document.getElementById('outGramosAA').innerText = gAA.toFixed(1) + ' g (' + Math.round(kcalAA) + ' kcal)';
+        document.getElementById('outN2').innerText = gN2.toFixed(1) + ' g N₂';
+        document.getElementById('outRelN2Text').innerText = relRound + ' : 1';
+
+        document.getElementById('outGramosDex').innerText = gDex.toFixed(1) + ' g (' + Math.round(kcalDex) + ' kcal)';
+        document.getElementById('outTMO').innerText = tmo.toFixed(2) + ' mg/kg/min';
+        document.getElementById('outInsulina').innerText = uiInsulina.toFixed(1) + ' UI Regular/día';
+
+        document.getElementById('outGramosLip').innerText = gLip.toFixed(1) + ' g (' + Math.round(kcalLip) + ' kcal)';
+
+        // Tabla Distribución
+        const kcalTotalSum = kcalAA + kcalDex + kcalLip;
+        const gTotalSum = gAA + gDex + gLip;
+
+        document.getElementById('pctAA').innerText = kcalTotalSum > 0 ? ((kcalAA / kcalTotalSum) * 100).toFixed(1) + '%' : '0%';
+        document.getElementById('kcalAATab').innerText = Math.round(kcalAA);
+        document.getElementById('gAATab').innerText = gAA.toFixed(1);
+        document.getElementById('gkgAA').innerText = dosisAA.toFixed(1);
+
+        document.getElementById('pctDex').innerText = kcalTotalSum > 0 ? ((kcalDex / kcalTotalSum) * 100).toFixed(1) + '%' : '0%';
+        document.getElementById('kcalDexTab').innerText = Math.round(kcalDex);
+        document.getElementById('gDexTab').innerText = gDex.toFixed(1);
+        document.getElementById('tmoTab').innerText = tmo.toFixed(2);
+        document.getElementById('gkgDex').innerText = dosisDex.toFixed(1);
+
+        document.getElementById('pctLip').innerText = kcalTotalSum > 0 ? ((kcalLip / kcalTotalSum) * 100).toFixed(1) + '%' : '0%';
+        document.getElementById('kcalLipTab').innerText = Math.round(kcalLip);
+        document.getElementById('gLipTab').innerText = gLip.toFixed(1);
+        document.getElementById('gkgLip').innerText = dosisLip.toFixed(1);
+
+        document.getElementById('kcalTotalTab').innerText = Math.round(kcalTotalSum);
+        document.getElementById('gTotalTab').innerText = gTotalSum.toFixed(1);
+
+        // Volúmenes UI
+        document.getElementById('volDex').innerText = Math.round(mL_Dex) + ' mL (' + (concDex*100) + '%)';
+        document.getElementById('volLip').innerText = Math.round(mL_Lip) + ' mL (' + (concLip*100) + '%)';
+        document.getElementById('volAA').innerText = Math.round(mL_AA) + ' mL (' + (concAA*100) + '%)';
+        document.getElementById('volGlut').innerText = Math.round(mL_Glut) + ' mL (' + gGlut.toFixed(1) + ' g)';
+        document.getElementById('volMVI').innerText = mL_MVI + ' mL (1 ampolleta)';
+        document.getElementById('volTrace').innerText = mL_Trace + ' mL (1 frasco)';
+        document.getElementById('volNaCl').innerText = mL_NaCl.toFixed(1) + ' mL (' + mEqNaTot.toFixed(1) + ' mEq Na)';
+        document.getElementById('volK').innerText = (mL_KPO4 + mL_KCl).toFixed(1) + ' mL (KPO₄: ' + mL_KPO4.toFixed(1) + ' mL | KCl: ' + mL_KCl.toFixed(1) + ' mL)';
+        document.getElementById('volMg').innerText = mL_MgSO4.toFixed(1) + ' mL (' + reqMg + ' mEq Mg)';
+        document.getElementById('volCa').innerText = mL_GluconatoCa.toFixed(1) + ' mL (' + reqCa + ' mEq Ca)';
+        document.getElementById('outHeparina').innerText = Math.round(uiHeparina) + ' UI';
+        document.getElementById('volAgua').innerText = Math.round(mL_AguaInyectable) + ' mL';
+        document.getElementById('volTotal').innerText = Math.round(volTotalNPT) + ' mL / 24h';
+        document.getElementById('velInfusion').innerText = velInfusion.toFixed(1) + ' mL/h';
+        document.getElementById('outOsmolaridad').innerText = Math.round(osmolaridadFinal) + ' mOsm/L';
+
+        const badge = document.getElementById('badgeAcceso');
+        if (osmolaridadFinal < 800) {
+            badge.className = 'badge-route badge-green';
+            badge.innerText = 'Vía Sugerida: Vía Venosa Periférica (< 800 mOsm/L)';
+        } else {
+            badge.className = 'badge-route badge-red';
+            badge.innerText = 'Vía Sugerida: Vía Venosa Central (> 800 mOsm/L)';
+        }
+
+        // Orden Formal Texto
+        const ordenTexto = 
+`====================================================================
+               ORDEN FORMAL DE NUTRICIÓN PARENTERAL
+====================================================================
+PACIENTE: Adulto (${sexo.toUpperCase()}) | EDAD: ${edad} años | TALLA: ${talla} cm
+PESO ACTUAL: ${pesoActual} kg | PESO CALCULADO: ${pesoCalculo.toFixed(1)} kg | IMC: ${imc.toFixed(1)} kg/m² (${clasifIMC})
+PRESCRIPCIÓN Y ELABORACIÓN: Diego Luna Malcos
+
+1. VÍA DE ACCESO Y TIPO: ${osmolaridadFinal < 800 ? 'Vía Periférica' : 'Vía Central'} | Infusión Continua 24 Horas
+2. METAS ENERGÉTICAS: GET = ${Math.round(get)} kcal/día | Kcal No Proteicas = ${Math.round(kcalNoProteicas)} kcal
+3. APORTE MACRONUTRIENTES:
+   - Proteínas: ${gAA.toFixed(1)} g (${dosisAA} g/kg/d - Conc: ${(concAA*100)}%) | Glutamina: ${gGlut.toFixed(1)} g (${dosisGlut} g/kg/d)
+   - Carbohidratos (Dextrosa ${(concDex*100)}%): ${gDex.toFixed(1)} g (${dosisDex} g/kg/d) | TMO: ${tmo.toFixed(2)} mg/kg/min
+   - Lípidos (MCT/LCT ${(concLip*100)}%): ${gLip.toFixed(1)} g (${dosisLip} g/kg/d)
+   - Nitrógeno Total: ${gN2.toFixed(1)} g N₂ | Relación Kcal/g N₂: ${relRound}:1
+
+4. DESGLOSE DE MEZCLA DE SOLUCIÓN:
+   - Dextrosa al ${(concDex*100)}%: ${Math.round(mL_Dex)} mL
+   - Lípidos MCT/LCT al ${(concLip*100)}%: ${Math.round(mL_Lip)} mL
+   - Aminoácidos al ${(concAA*100)}%: ${Math.round(mL_AA)} mL
+   - Dipeptiven / Levamin (Glutamina ${(concGlut*100)}%): ${Math.round(mL_Glut)} mL
+   - NaCl 3M: ${mL_NaCl.toFixed(1)} mL
+   - KPO₄: ${mL_KPO4.toFixed(1)} mL
+   - KCl: ${mL_KCl.toFixed(1)} mL
+   - MgSO₄ 10%: ${mL_MgSO4.toFixed(1)} mL
+   - Gluconato de Calcio 10%: ${mL_GluconatoCa.toFixed(1)} mL
+   - MVI Multivitamínico: ${mL_MVI} mL
+   - Tracefusin Oligoelementos: ${mL_Trace} mL
+   - Lefcar (L-Carnitina): ${mL_Lefcar} mL
+   - Insulina Regular: ${uiInsulina.toFixed(1)} UI en la bolsa
+   - Heparina: ${Math.round(uiHeparina)} UI (1er día)
+   - Agua Inyectable: ${Math.round(mL_AguaInyectable)} mL
+
+5. VOLUMEN TOTAL NPT: ${Math.round(volTotalNPT)} mL / 24 Horas
+6. VELOCIDAD DE INFUSIÓN: ${velInfusion.toFixed(1)} mL/hora
+7. OSMOLARIDAD TOTAL: ${Math.round(osmolaridadFinal)} mOsm/L
+====================================================================`;
+
+        document.getElementById('ordenFormalText').innerText = ordenTexto;
+    }
+
+    window.onload = calcularTodo;
+</script>
+
+</body>
+</html>
